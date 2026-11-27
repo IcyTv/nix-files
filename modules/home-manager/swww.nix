@@ -9,7 +9,7 @@
     runtimeInputs = [pkgs.awww pkgs.uutils-coreutils-noprefix pkgs.fd];
 
     text = ''
-      WALLPAPER_DIR="$HOME/.dotfiles/nix/wallpapers"
+      WALLPAPER_DIR="/etc/nixos/nix-files/wallpapers"
 
       if [ ! -d "$WALLPAPER_DIR" ]; then
         echo "Error: Directory not found: $WALLPAPER_DIR" >&2
