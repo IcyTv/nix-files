@@ -83,8 +83,8 @@ in {
   # Same three external monitors as eagle (matched by resolution/refresh,
   # connector names differ per-GPU), plus the laptop panel, centered below
   # the left (ASUS 24") monitor.
-  programs.niri.settings.outputs = {
-    "DP-10" = {
+  programs.niri.settings.outputs =
+    lib.genAttrs ["DP-10" "DP-13"] (_: {
       enable = true;
       mode = {
         width = 1920;
@@ -95,8 +95,8 @@ in {
         x = 0;
         y = 0;
       };
-    };
-    "DP-9" = {
+    })
+    // lib.genAttrs ["DP-9" "DP-12"] (_: {
       enable = true;
       focus-at-startup = true;
       mode = {
@@ -108,8 +108,8 @@ in {
         x = 1920;
         y = 0;
       };
-    };
-    "DP-8" = {
+    })
+    // lib.genAttrs ["DP-11" "DP-8"] (_: {
       enable = true;
       mode = {
         width = 1920;
@@ -120,18 +120,71 @@ in {
         x = 4480;
         y = 0;
       };
-    };
-    "eDP-1" = {
-      enable = true;
-      mode = {
-        width = 1920;
-        height = 1200;
-        refresh = 60.001;
+    })
+    // {
+      "eDP-1" = {
+        enable = true;
+        mode = {
+          width = 1920;
+          height = 1200;
+          refresh = 60.001;
+        };
+        position = {
+          x = 0;
+          y = 1080;
+        };
       };
-      position = {
-        x = 0;
-        y = 1080;
-      };
     };
-  };
+
+  # programs.niri.settings.outputs = {
+  #   "DP-10" = {
+  #     enable = true;
+  #     mode = {
+  #       width = 1920;
+  #       height = 1080;
+  #       refresh = 60.0;
+  #     };
+  #     position = {
+  #       x = 0;
+  #       y = 0;
+  #     };
+  #   };
+  #   "DP-9" = {
+  #     enable = true;
+  #     focus-at-startup = true;
+  #     mode = {
+  #       width = 2560;
+  #       height = 1440;
+  #       refresh = 239.97;
+  #     };
+  #     position = {
+  #       x = 1920;
+  #       y = 0;
+  #     };
+  #   };
+  #   "DP-8" = {
+  #     enable = true;
+  #     mode = {
+  #       width = 1920;
+  #       height = 1080;
+  #       refresh = 60.0;
+  #     };
+  #     position = {
+  #       x = 4480;
+  #       y = 0;
+  #     };
+  #   };
+  #   "eDP-1" = {
+  #     enable = true;
+  #     mode = {
+  #       width = 1920;
+  #       height = 1200;
+  #       refresh = 60.001;
+  #     };
+  #     position = {
+  #       x = 0;
+  #       y = 1080;
+  #     };
+  #   };
+  # };
 }
