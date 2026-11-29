@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(systemctl status *)",
+      "Bash(systemd-hibernate --help)",
+      "Read(//sys/power/**)",
+      "Bash(swapon --show)",
+      "Read(//proc/**)"
+    ]
+  }
+}

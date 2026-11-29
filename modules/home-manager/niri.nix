@@ -371,6 +371,8 @@ in {
           "Print".action.screenshot = {};
           "Ctrl+Print".action.screenshot-screen = {};
           "Alt+Print".action.screenshot-window = {};
+          # Fn+F10 on the P14s Gen 7's EU keyboard - a dedicated duplicate of Print.
+          "XF86Launch7".action.screenshot = {};
 
           "Mod+Escape" = {
             allow-inhibiting = false;

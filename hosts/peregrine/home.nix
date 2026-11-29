@@ -66,12 +66,7 @@ in {
     };
   };
   home.stateVersion = lib.mkForce m.stateVersion;
-  # Bridges the Bitwarden browser extension to fprintd/polkit for biometric
-  # unlock. Enable "Settings -> Security -> Unlock with biometrics" and
-  # "Allow browser integration" inside the app once, for Firefox; Helium's
-  # native-messaging manifest is wired declaratively in helium.nix instead,
-  # since its non-standard profile directory isn't one Bitwarden auto-detects.
-  home.packages = [pkgs.bitwarden-desktop pkgs.claude-code];
+  home.packages = [pkgs.claude-code];
   programs.gpg.enable = true;
   # Repository access and the separately chosen signing policy remain usable
   # even when the optional personal Git/GitHub feature profile is disabled.
