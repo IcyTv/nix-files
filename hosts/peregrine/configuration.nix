@@ -36,6 +36,8 @@ in {
     services.hardware.bolt.enable = true;
     services.fwupd.enable = true;
 
+    hardware.nfc-nci.enable = true;
+
     # logind treats the system as "docked" whenever more than one display is
     # connected (e.g. an external monitor through the dock's DP output), not
     # just when a real docking-station sysfs entry is present -- so this
