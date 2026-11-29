@@ -7,6 +7,46 @@
   ...
 }: let
   m = builtins.fromJSON (builtins.readFile ./install.json);
+
+  # thinkpad_acpi's platform::mute/platform::micmute LEDs are hardwired by the
+  # kernel's snd_ctl_led to this laptop's ALC257 codec (card "Generic_1") -
+  # Master Playback Switch and Capture Switch - regardless of which device
+  # PipeWire actually has as the default sink/source. Mirror the real default
+  # device's mute state onto those two dummy switches so the LEDs track
+  # Bluetooth/HDMI/etc outputs and the ACP PDM array mic (which exposes no
+  # hardware mute switch of its own) instead of only the unused analog jacks.
+  muteLedSync = pkgs.writeShellApplication {
+    name = "mute-led-sync";
+    runtimeInputs = [pkgs.pipewire pkgs.jq pkgs.alsa-utils];
+    text = ''
+      # shellcheck disable=SC2016
+      filter='
+        . as $root
+        | ($root[] | select(.props."metadata.name"? == "default") | .metadata) as $md
+        | (($md[] | select(.key=="default.audio.sink") | .value.name) // "") as $sinkname
+        | (($md[] | select(.key=="default.audio.source") | .value.name) // "") as $srcname
+        | (((first($root[] | select(.info.props."node.name"? == $sinkname)) // {})
+            | (.info.params.Props // [] | map(select(has("mute"))) | (.[0].mute // false)))) as $sinkmute
+        | (((first($root[] | select(.info.props."node.name"? == $srcname)) // {})
+            | (.info.params.Props // [] | map(select(has("mute"))) | (.[0].mute // false)))) as $srcmute
+        | "\($sinkmute) \($srcmute)"
+      '
+
+      update_leds() {
+        local sink_mute src_mute
+        read -r sink_mute src_mute < <(pw-dump | jq -r "$filter")
+        amixer -c Generic_1 cset iface=MIXER,name='Master Playback Switch' \
+          "$([ "$sink_mute" = true ] && echo off || echo on)" >/dev/null
+        amixer -c Generic_1 cset iface=MIXER,name='Capture Switch' \
+          "$([ "$src_mute" = true ] && echo off || echo on)" >/dev/null
+      }
+
+      update_leds
+      pw-dump --monitor | while IFS= read -r line; do
+        [ "$line" = "]" ] && update_leds
+      done
+    '';
+  };
 in {
   imports =
     [
@@ -69,6 +109,20 @@ in {
   services.gpg-agent = {
     enable = true;
     pinentry.package = lib.mkDefault pkgs.pinentry-curses;
+  };
+
+  systemd.user.services.mute-led-sync = {
+    Unit = {
+      Description = "Mirror PipeWire default sink/source mute onto the ALC257 switches the mute/micmute LEDs are bound to";
+      After = ["wireplumber.service"];
+      PartOf = ["wireplumber.service"];
+    };
+    Service = {
+      ExecStart = "${muteLedSync}/bin/mute-led-sync";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+    Install.WantedBy = ["wireplumber.service"];
   };
 
   my.hm.helium.enable = true;
