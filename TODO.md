@@ -1,0 +1,1 @@
+- [ ] Resolve what happens on failed hibernation during sleep. E.g. do we poweroff immediately? Continue to sleep?
