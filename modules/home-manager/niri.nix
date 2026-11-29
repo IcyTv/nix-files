@@ -282,6 +282,22 @@ in {
             ];
             allow-when-locked = true;
           };
+          "XF86MonBrightnessUp" = {
+            action.spawn = [
+              "${pkgs.brightnessctl}/bin/brightnessctl"
+              "set"
+              "5%+"
+            ];
+            allow-when-locked = true;
+          };
+          "XF86MonBrightnessDown" = {
+            action.spawn = [
+              "${pkgs.brightnessctl}/bin/brightnessctl"
+              "set"
+              "5%-"
+            ];
+            allow-when-locked = true;
+          };
           # "XF86AudioNext" = {
           #   action.spawn = [
           #     "${pkgs.subniri}/bin/subniri"
