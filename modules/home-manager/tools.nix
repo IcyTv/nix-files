@@ -2,6 +2,7 @@
   pkgs,
   config,
   lib,
+  inputs,
   ...
 }: {
   options.my.hm.tools.enable = lib.mkEnableOption "Basic home-manager tools";
@@ -58,6 +59,8 @@
 
       pkgs.p7zip
       pkgs.appimage-run
+
+      inputs.project-gen.packages.${pkgs.stdenv.system}.default
     ];
 
     programs.obsidian.enable = true;
