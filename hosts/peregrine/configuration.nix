@@ -33,6 +33,21 @@ in {
       };
     };
 
+    # Keep the Sennheiser BTD 700 on its stereo-only profile (see the script).
+    services.pipewire.wireplumber = {
+      extraScripts."btd700.lua" = builtins.readFile ./wireplumber/btd700.lua;
+      extraConfig."90-btd700" = {
+        "wireplumber.components" = [
+          {
+            name = "btd700.lua";
+            type = "script/lua";
+            provides = "custom.btd700";
+          }
+        ];
+        "wireplumber.profiles".main."custom.btd700" = "required";
+      };
+    };
+
     services.hardware.bolt.enable = true;
     services.fwupd.enable = true;
 
