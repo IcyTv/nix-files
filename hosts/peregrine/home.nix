@@ -32,9 +32,12 @@
         | "\($sinkmute) \($srcmute)"
       '
 
+      last=""
       update_leds() {
         local sink_mute src_mute
         read -r sink_mute src_mute < <(pw-dump | jq -r "$filter")
+        [ "$sink_mute $src_mute" = "$last" ] && return 0
+        last="$sink_mute $src_mute"
         amixer -c Generic_1 cset iface=MIXER,name='Master Playback Switch' \
           "$([ "$sink_mute" = true ] && echo off || echo on)" >/dev/null
         amixer -c Generic_1 cset iface=MIXER,name='Capture Switch' \
@@ -42,9 +45,12 @@
       }
 
       update_leds
-      pw-dump --monitor | while IFS= read -r line; do
-        [ "$line" = "]" ] && update_leds
-      done
+      # Only wake on Node/Device/Metadata changes. Every pw-dump/wpctl call
+      # registers (and drops) a PipeWire Client object; reacting to those made
+      # this loop (and btd700-guard's) retrigger each other ~150x/s.
+      pw-dump --monitor \
+        | jq --unbuffered -c 'select(any(.[]; .type? | IN("PipeWire:Interface:Node", "PipeWire:Interface:Device", "PipeWire:Interface:Metadata"))) | 1' \
+        | while IFS= read -r _; do update_leds; done
     '';
   };
 
@@ -83,9 +89,10 @@
       }
 
       fix
-      pw-dump --monitor | while IFS= read -r line; do
-        [ "$line" = "]" ] && fix
-      done
+      # See mute-led-sync: ignore Client churn from our own pw-dump/wpctl calls.
+      pw-dump --monitor \
+        | jq --unbuffered -c 'select(any(.[]; .type? | IN("PipeWire:Interface:Node", "PipeWire:Interface:Device", "PipeWire:Interface:Metadata"))) | 1' \
+        | while IFS= read -r _; do fix; done
     '';
   };
 in {
