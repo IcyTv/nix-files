@@ -63,7 +63,7 @@
         (first(.[] | select(.info.props."device.name"? == "alsa_card.usb-Sennheiser_BTD_700_09B88CA9F6AC9AAB3C08-02")) // {}) as $card
         | ($card.id // "") as $cardid
         | (($card.info.params.Profile // [])[0].name // "") as $activeprofile
-        | ((($card.info.params.EnumProfile // []) | map(select(.name=="output:analog-stereo+input:mono-fallback")) | (.[0].index // -1))) as $wantindex
+        | ((($card.info.params.EnumProfile // []) | map(select(.name=="output:analog-stereo")) | (.[0].index // -1))) as $wantindex
         | (first(.[] | select(.info.props."node.name"? == "alsa_output.usb-Sennheiser_BTD_700_09B88CA9F6AC9AAB3C08-02.analog-stereo")) // {}) as $sink
         | ($sink.id // "") as $sinkid
         | ((($sink.info.params.Props // []) | map(select(has("mute"))) | (.[0].mute // false))) as $mute
