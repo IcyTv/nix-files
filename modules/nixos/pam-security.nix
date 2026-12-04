@@ -195,7 +195,7 @@ in {
       # lockscreenGateDir specifically is *not* also closed on every lock).
       # Reboot already clears both for free since /run is tmpfs.
       security.pam.services.greetd.rules.session.fprintGateInvalidate = {
-        order = config.security.pam.services.greetd.rules.session.unix.order + 5;
+        order = config.security.pam.services.greetd.rules.session.login.order + 5;
         control = "optional";
         modulePath = "${pamPkg}/lib/security/pam_exec.so";
         args = ["quiet" "type=close_session" "${invalidateAllGatesScript}"];

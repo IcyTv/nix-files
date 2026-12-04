@@ -23,7 +23,6 @@
           pkgs.nerd-fonts.jetbrains-mono
           pkgs.nerd-fonts.fantasque-sans-mono
           pkgs.uutils-coreutils-noprefix
-          pkgs.gemini-cli-bin
           pkgs.github-copilot-cli
 
           (inputs.neovim.lib.makeNeovimWithLanguages

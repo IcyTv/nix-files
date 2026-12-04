@@ -41,7 +41,7 @@
     virtualisation.waydroid.enable = true;
 
     services.upower.enable = true;
-    services.solaar.enable = true;
+    # services.solaar.enable = true;
     services.ratbagd = {
       enable = true;
       package = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.libratbag;

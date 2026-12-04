@@ -31,22 +31,11 @@
           source ${
             pkgs.runCommand "pay-respects-nushell-config.nu" {} ''
               ${lib.getExe config.programs.pay-respects.package} nu ${lib.escapeShellArgs config.programs.pay-respects.options} > "$out"
-
-              # Backport upstream's SQLite history fix until nixpkgs ships it.
-              # Derive the alias from the generated function to preserve custom options.
-              alias=$(sed -n '1s/^def --env \([^ ]*\) \[\] {$/\1/p' "$out")
-              test -n "$alias"
-              substituteInPlace "$out" \
-                --replace-fail 'let command = (history | last).command' ${lib.escapeShellArg ''
-                let entries = (history | where { |entry| ($entry.command | str trim) != '__pr_alias__' })
-                if ($entries | is-empty) { return }
-                let command = ($entries | last).command
-              ''} \
-                --replace-fail '__pr_alias__' "$alias"
             ''
           }
         '';
       enable = true;
+      loadSessionVariables = true;
       plugins = with pkgs.nushellPlugins; [
         skim
         query

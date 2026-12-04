@@ -62,8 +62,22 @@ in {
     };
     boot.loader.efi.canTouchEfiVariables = true;
     boot.loader.limine.secureBoot.enable = true;
-    boot.kernelPackages = pkgs.linuxPackages;
-    boot.initrd.systemd.enable = true;
+    boot.kernelPackages = pkgs.linuxPackages.extend (final: prev: {
+      # nxp-pn5xx's own `install` target hand-copies the .ko instead of
+      # going through Kbuild's `modules_install`, so it never gets
+      # stripped/signed -- which nixpkgs' module aggregator now requires
+      # of every entry in boot.extraModulePackages (it concatenates a
+      # per-module kmodigest .cer onto modules.cer for all of them).
+      # https://github.com/NixOS/nixpkgs/issues/575192
+      nxp-pn5xx = prev.nxp-pn5xx.overrideAttrs (_: {
+        installPhase = ''
+          runHook preInstall
+          make $makeFlags -C ${final.kernel.dev}/lib/modules/${final.kernel.modDirVersion}/build M="$PWD" modules_install
+          runHook postInstall
+        '';
+      });
+    });
+    # boot.initrd.systemd.enable = true;
     users.users.root.hashedPassword = "!";
     users.users.${m.username}.uid = 1000;
     home-manager.users.${m.username} = import ./home.nix;

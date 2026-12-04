@@ -8,7 +8,7 @@
 
   config = lib.mkIf config.my.nixos.plymouth.enable {
     boot.consoleLogLevel = 3;
-    boot.initrd.verbose = true;
+    # boot.initrd.verbose = true;
     boot.kernelParams = [
       "quiet"
       "splash"

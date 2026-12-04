@@ -2,14 +2,14 @@
   description = "Nixos config flake";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
     llm-agents.url = "github:numtide/llm-agents.nix";
     serena.url = "github:oraios/serena";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -36,7 +36,7 @@
     };
 
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-26.05";
+      url = "github:nix-community/nixvim/nixos-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -52,7 +52,7 @@
     };
 
     stylix = {
-      url = "github:nix-community/stylix/release-26.05";
+      url = "github:nix-community/stylix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -91,10 +91,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    solaar = {
-      url = "github:Svenum/Solaar-Flake/0.1.7";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # solaar = {
+    #   url = "github:Svenum/Solaar-Flake/0.1.9";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
 
     nix-minecraft = {
       url = "github:Infinidoge/nix-minecraft";
@@ -144,7 +144,7 @@
       inputs.agenix.nixosModules.default
       inputs.nirinit.nixosModules.default
       inputs.disko.nixosModules.disko
-      inputs.solaar.nixosModules.default
+      # inputs.solaar.nixosModules.default
       inputs.subniri.nixosModules.subniri
     ];
     filtered-src = nix-filter.lib {
