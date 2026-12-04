@@ -47,6 +47,47 @@
       done
     '';
   };
+
+  # The BTD 700's ALSA card drops out of its full "stereo output + mono
+  # mic" profile to the stereo-output-only one (or comes back muted) on
+  # boot/replug/profile churn, which silently kills playback despite
+  # PipeWire showing an active stream. Force it back every time anything
+  # changes rather than relying on WirePlumber's saved-state restore,
+  # which isn't winning that race.
+  btd700Guard = pkgs.writeShellApplication {
+    name = "btd700-guard";
+    runtimeInputs = [pkgs.pipewire pkgs.wireplumber pkgs.jq];
+    text = ''
+      # shellcheck disable=SC2016
+      filter='
+        (first(.[] | select(.info.props."device.name"? == "alsa_card.usb-Sennheiser_BTD_700_09B88CA9F6AC9AAB3C08-02")) // {}) as $card
+        | ($card.id // "") as $cardid
+        | (($card.info.params.Profile // [])[0].name // "") as $activeprofile
+        | ((($card.info.params.EnumProfile // []) | map(select(.name=="output:analog-stereo+input:mono-fallback")) | (.[0].index // -1))) as $wantindex
+        | (first(.[] | select(.info.props."node.name"? == "alsa_output.usb-Sennheiser_BTD_700_09B88CA9F6AC9AAB3C08-02.analog-stereo")) // {}) as $sink
+        | ($sink.id // "") as $sinkid
+        | ((($sink.info.params.Props // []) | map(select(has("mute"))) | (.[0].mute // false))) as $mute
+        | "\($cardid) \($wantindex) \($activeprofile | gsub(" "; "_")) \($sinkid) \($mute)"
+      '
+
+      fix() {
+        local cardid wantindex activeprofile sinkid mute
+        read -r cardid wantindex activeprofile sinkid mute < <(pw-dump | jq -r "$filter")
+        [ -n "$cardid" ] || return 0
+        if [ "$activeprofile" != "output:analog-stereo+input:mono-fallback" ] && [ "$wantindex" != "-1" ]; then
+          wpctl set-profile "$cardid" "$wantindex"
+        fi
+        if [ -n "$sinkid" ] && [ "$mute" = true ]; then
+          wpctl set-mute "$sinkid" 0
+        fi
+      }
+
+      fix
+      pw-dump --monitor | while IFS= read -r line; do
+        [ "$line" = "]" ] && fix
+      done
+    '';
+  };
 in {
   imports =
     [
@@ -114,6 +155,20 @@ in {
     };
     Service = {
       ExecStart = "${muteLedSync}/bin/mute-led-sync";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+    Install.WantedBy = ["wireplumber.service"];
+  };
+
+  systemd.user.services.btd700-guard = {
+    Unit = {
+      Description = "Force the Sennheiser BTD 700 back to its stereo+mic profile and keep it unmuted";
+      After = ["wireplumber.service"];
+      PartOf = ["wireplumber.service"];
+    };
+    Service = {
+      ExecStart = "${btd700Guard}/bin/btd700-guard";
       Restart = "on-failure";
       RestartSec = 5;
     };
