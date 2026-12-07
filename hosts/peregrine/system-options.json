@@ -17,6 +17,9 @@
         "enable": true,
         "identity": "uyhum@kit.edu"
       },
+      "games" : {
+        "enable": true
+      },
       "geoclue": {
         "enable": true
       },
